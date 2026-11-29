@@ -6,7 +6,7 @@ namespace TaskFlow.Tests;
 public class TaskItemTests
 {
     // Fixed DateTime
-    private static readonly DateTime Created = new(2026, 11, 29, 10, 0, 0, DateTimeKind.Utc);
+    private static readonly DateTime Created = DateTime.UtcNow;
 
     private static TaskItem NewTask() => new()
     {
@@ -37,4 +37,42 @@ public class TaskItemTests
         
         Assert.NotEqual(original, renamed);
     }
+
+    [Theory]
+    [InlineData(TaskStatus.NotStarted, "Not Started")]
+    [InlineData(TaskStatus.InProgress, "In Progress")]
+    [InlineData(TaskStatus.Complete, "Done")]
+    public void ToLabelMappingTest(TaskStatus status, string expected)
+    {
+        Assert.Equal(expected, status.ToLabel());
+    }
+
+    private static readonly DateOnly Today = DateOnly.FromDateTime(DateTime.Today);
+
+    [Fact]
+    public void TaskOverdueAndNotComplete()
+    {
+        var task = NewTask() with { DueDate = Today.AddDays(-1) };
+        Assert.True(task.IsOverdue(Today));
+    }
+
+    [Fact]
+    public void TaskCompleteNotOverdue()
+    {
+        var task = NewTask() with { DueDate = Today.AddDays(-1), Status = TaskStatus.Complete};
+        Assert.False(task.IsOverdue(Today));
+    }
+
+    [Fact]
+    public void NotOverdueWithNoDueDate()
+    {
+        Assert.False(NewTask().IsOverdue(Today));
+    }
+
+    [Fact]
+    public void NotOverdueWithTodaysDueDate()
+    {
+        Assert.False((NewTask() with {DueDate = Today}).IsOverdue(Today));
+    }
+
 }
