@@ -6,7 +6,6 @@ public record TaskItem
     public required string Title {get; init;}
     public string? Description {get; init;}
     public TaskStatus Status {get; init;} = TaskStatus.NotStarted;
-    public DateOnly? DueDate {get;init;}
-    public DateTime CreatedAt {get;init;} = DateTime.UtcNow;
-
+    public DateOnly? DueDate {get; init;}
+    public DateTime CreatedAt {get; init;} = DateTime.UtcNow;
 }
